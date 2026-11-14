@@ -81,6 +81,7 @@ h1{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:28
 .chip-label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:2px}
 .pill.New{background:var(--new-bg);color:var(--new)}
 .pill.In-progress{background:var(--prog-bg);color:var(--prog)}
+.pill.Cancelled{background:var(--soft);color:var(--muted);text-decoration:line-through}
 .pill.Done{background:var(--done-bg);color:var(--done)}
 .empty{padding:40px 20px;color:var(--muted);text-align:center}
 
@@ -151,7 +152,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
   const SCRIPT_URL = (window.ADOLIY_SCRIPT_URL || "").trim();
   const DEMO = !SCRIPT_URL;
   const $ = id => document.getElementById(id);
-  const STATUSES = ["New","In progress","Done"];
+  const STATUSES = ["New","In progress","Done","Cancelled"];
   let items = [], filter = "All", svcFilter = "All", current = null;
 
   const SAMPLE = [
@@ -215,7 +216,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
     const statusOk = (i, f) => f === "All" || (f === "Payment done" ? i.paid : i.status === f);
     const svcOk = (i, s) => s === "All" || svcOf(i) === s;
     const n = f => items.filter(i => statusOk(i, f) && svcOk(i, svcFilter)).length;
-    $("counts").innerHTML = ["All", "New", "Payment done", "In progress", "Done"].map(s => `<button type="button" class="chip" aria-pressed="${filter === s}" data-f="${s}">${s} <b>${n(s)}</b></button>`).join("");
+    $("counts").innerHTML = ["All", "New", "Payment done", "In progress", "Done", "Cancelled"].map(s => `<button type="button" class="chip" aria-pressed="${filter === s}" data-f="${s}">${s} <b>${n(s)}</b></button>`).join("");
     $("counts").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { filter = b.dataset.f; render(); }));
     const m = s => items.filter(i => svcOk(i, s) && statusOk(i, filter)).length;
     $("svcCounts").innerHTML = `<span class="chip-label">Service</span>` + ["All", "CV", "LinkedIn", "Both"].map(s => `<button type="button" class="chip" aria-pressed="${svcFilter === s}" data-s="${s}">${s} <b>${m(s)}</b></button>`).join("");
@@ -228,7 +229,7 @@ dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
     if (!v.length){ $("list").innerHTML = `<div class="empty">Nothing matches.</div>`; return; }
     $("list").innerHTML = v.map(it => `
       <button type="button" class="item" data-id="${esc(it.id)}" aria-current="${it.id === current}">
-        <div class="item-row"><span class="item-name">${esc(it.details.name || "No name")}</span><span class="tags">${it.status !== "Done" && String(it.details.service || "").includes("LinkedIn") ? `<span class="pill svc">+ LinkedIn</span>` : ""}${it.status !== "Done" && it.paid ? `<span class="pill paid">₹ Paid</span>` : ""}<span class="pill ${cls(it.status)}">${esc(it.status)}</span></span></div>
+        <div class="item-row"><span class="item-name">${esc(it.details.name || "No name")}</span><span class="tags">${!["Done","Cancelled"].includes(it.status) && String(it.details.service || "").includes("LinkedIn") ? `<span class="pill svc">+ LinkedIn</span>` : ""}${!["Done","Cancelled"].includes(it.status) && it.paid ? `<span class="pill paid">₹ Paid</span>` : ""}<span class="pill ${cls(it.status)}">${esc(it.status)}</span></span></div>
         <div class="item-role">${esc(it.details.role || "")}${it.details.city ? " · " + esc(it.details.city) : ""}</div>
         <div class="item-date">${esc(fmt(it.submitted))}</div>
       </button>`).join("");
