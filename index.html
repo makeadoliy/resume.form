@@ -131,9 +131,9 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
     <section>
       <div class="sec-head"><span class="num">00</span><h2>Choose your service</h2></div>
       <div class="svc-grid" role="radiogroup" aria-label="Service">
-        <label class="svc-opt" for="svcCv"><input type="radio" name="svc" id="svcCv" value="Resume" checked><span class="svc-name">CV only</span><span class="svc-price">₹300</span><span class="svc-desc">ATS-friendly one-page resume</span></label>
-        <label class="svc-opt" for="svcLi"><input type="radio" name="svc" id="svcLi" value="LinkedIn"><span class="svc-name">LinkedIn only</span><span class="svc-price">₹500</span><span class="svc-desc">Headline, About, experience and skills</span></label>
-        <label class="svc-opt" for="svcBoth"><input type="radio" name="svc" id="svcBoth" value="Resume + LinkedIn"><span class="svc-name">CV + LinkedIn</span><span class="svc-price">₹800</span><span class="svc-desc">Both, written to match each other</span></label>
+        <label class="svc-opt" for="svcCv"><input type="radio" name="svc" id="svcCv" value="Resume" checked><span class="svc-name">CV</span><span class="svc-price">₹300</span></label>
+        <label class="svc-opt" for="svcLi"><input type="radio" name="svc" id="svcLi" value="LinkedIn"><span class="svc-name">LinkedIn</span><span class="svc-price">₹500</span></label>
+        <label class="svc-opt" for="svcBoth"><input type="radio" name="svc" id="svcBoth" value="Resume + LinkedIn"><span class="svc-name">CV + LinkedIn</span><span class="svc-price">₹800</span></label>
       </div>
     </section>
 
@@ -222,7 +222,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
 <div class="done" id="doneView" hidden>
   <div class="notice" id="notice" role="status"><span class="notice-tick" aria-hidden="true">✓</span><span><b id="noticeTitle">Details submitted</b><br><span id="noticeSub">We've received your details.</span></span></div>
   <div class="pay-card">
-    <div class="pay-row"><span id="paySvc">CV only</span><span class="pay-amt" id="payAmt">₹300</span></div>
+    <div class="pay-row"><span id="paySvc">CV</span><span class="pay-amt" id="payAmt">₹300</span></div>
   </div>
   <p class="lede" style="font-size:14px">We'll contact you on WhatsApp for payment and next steps.</p>
   <div class="done-actions">
@@ -297,7 +297,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
     return s;
   }
   const PRICES = { "Resume": 300, "LinkedIn": 500, "Resume + LinkedIn": 800 };
-  const LABELS = { "Resume": "CV only", "LinkedIn": "LinkedIn only", "Resume + LinkedIn": "CV + LinkedIn" };
+  const LABELS = { "Resume": "CV", "LinkedIn": "LinkedIn", "Resume + LinkedIn": "CV + LinkedIn" };
   const svcVal = () => (document.querySelector('input[name="svc"]:checked') || {}).value || "Resume";
   let editRef = null, currentRef = null, toastTimer = null;
   function toast(msg){ const el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3500); }
