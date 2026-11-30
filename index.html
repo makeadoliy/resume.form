@@ -221,21 +221,10 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
 
 <div class="done" id="doneView" hidden>
   <div class="notice" id="notice" role="status"><span class="notice-tick" aria-hidden="true">✓</span><span><b id="noticeTitle">Details submitted</b><br><span id="noticeSub">We've received your details.</span></span></div>
-  <h1 id="payTitle">Complete your payment</h1>
   <div class="pay-card">
     <div class="pay-row"><span id="paySvc">CV only</span><span class="pay-amt" id="payAmt">₹300</span></div>
-    <div class="ref" id="refLine"></div>
   </div>
-  <a class="btn pay-btn" id="upiBtn" href="#">Pay with UPI</a>
-  <div class="pay-alt">
-    <div id="upiQr" class="upi-qr" aria-label="UPI payment QR code"></div>
-    <div class="pay-alt-text">
-      <b>Paying from a laptop or another phone?</b>
-      <span>Scan this with GPay, PhonePe or Paytm. Or pay to this UPI ID:</span>
-      <div class="upi-id"><code id="upiId">sidandotzain@oksbi</code><button type="button" class="link-btn" id="copyUpi">Copy</button></div>
-    </div>
-  </div>
-  <p class="lede" style="font-size:14px">Once your payment reaches us, we'll confirm on WhatsApp and start on your resume.</p>
+  <p class="lede" style="font-size:14px">We'll contact you on WhatsApp for payment and next steps.</p>
   <div class="done-actions">
     <button type="button" class="btn btn-soft" id="editBtn">Edit my details</button>
     <button type="button" class="link-btn" id="again">Submit for someone else</button>
@@ -249,7 +238,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
 </div></div>
 
 <script src="config.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 (function(){
   const SCRIPT_URL = (window.ADOLIY_SCRIPT_URL || "").trim();
@@ -310,14 +298,13 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
   }
   const PRICES = { "Resume": 300, "LinkedIn": 500, "Resume + LinkedIn": 800 };
   const LABELS = { "Resume": "CV only", "LinkedIn": "LinkedIn only", "Resume + LinkedIn": "CV + LinkedIn" };
-  const UPI_ID = "sidandotzain@oksbi";
   const svcVal = () => (document.querySelector('input[name="svc"]:checked') || {}).value || "Resume";
   let editRef = null, currentRef = null, toastTimer = null;
   function toast(msg){ const el = $("toast"); el.textContent = msg; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3500); }
   function syncLi(){
     const s = svcVal();
     $("liSection").hidden = !s.includes("LinkedIn");
-    $("submitBtn").textContent = editRef ? "Update details" : "Pay ₹" + PRICES[s];
+    $("submitBtn").textContent = editRef ? "Update details" : "Submit details";
   }
   document.querySelectorAll('input[name="svc"]').forEach(r => r.addEventListener("change", () => { syncLi(); save(); }));
   function save(){ try { const s = collect(); s.svc = svcVal(); localStorage.setItem(KEY, JSON.stringify(s)); } catch(e){} }
@@ -387,16 +374,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
       $("noticeSub").textContent = (isEdit ? "Your changes are saved. " : "We've received your details. ") + "Your reference is " + ref + ".";
       toast(isEdit ? "✓ Details updated" : "✓ Submitted successfully");
       const amt = PRICES[svc];
-      const upi = "upi://pay?pa=" + encodeURIComponent(UPI_ID) + "&pn=" + encodeURIComponent("Adoliy") + "&am=" + amt + ".00&cu=INR&tn=" + encodeURIComponent("Adoliy " + ref);
-      $("upiBtn").href = upi;
-      $("upiBtn").textContent = "Pay ₹" + amt + " with UPI";
       $("paySvc").textContent = LABELS[svc];
       $("payAmt").textContent = "₹" + amt;
-      $("refLine").textContent = "Reference: " + ref + " · added to the payment note";
-      $("upiQr").innerHTML = "";
-      if (window.QRCode) { try { new QRCode($("upiQr"), { text: upi, width: 156, height: 156, correctLevel: QRCode.CorrectLevel.M }); } catch(e){} }
-      else { $("upiQr").hidden = true; }
-      if (!isEdit && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) setTimeout(() => { window.location.href = upi; }, 1200);
       $("formView").hidden = true; $("bar").hidden = true; $("doneView").hidden = false;
       window.scrollTo(0, 0);
     } catch (e) {
@@ -415,10 +394,6 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding-top:24px}
     setStatus("Editing reference " + currentRef + ".");
     syncLi();
     window.scrollTo(0, 0);
-  });
-  $("copyUpi").addEventListener("click", () => {
-    const done = () => { $("copyUpi").textContent = "Copied"; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(UPI_ID).then(done, () => { const r = document.createRange(); r.selectNodeContents($("upiId")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
   });
   document.addEventListener("input", e => { if (e.target.classList) e.target.classList.remove("bad"); if (e.target.id !== "file") save(); });
   load();
